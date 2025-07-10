@@ -1,0 +1,19 @@
+/*
+ * This is the header file for the implementation of a singly-linked list.
+*/
+
+struct Node {
+    char name[20];
+    char surname[20];
+    char email[30];
+    char phone[15];
+    struct Node *next;
+};
+
+struct Node *create_record(char *line);
+struct Node *create_node(char *name, char *surname, char *email, char *phone);
+void fill_list(struct Node **list, struct Node *node);
+void add_last(struct Node **list, struct Node *node);
+void wipe_list(struct Node **list);
+struct Node* delete_at_pos(struct Node **list, int pos);
+void print_list(struct Node *list);
