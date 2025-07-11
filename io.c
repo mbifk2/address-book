@@ -2,18 +2,23 @@
 #include <stdlib.h>
 #include <string.h>
 #include "list.h"
-#define FILENAME "/addresses.csv"
+
+#define PATH_MAX 256
+#define FILENAME "addresses.csv"
 
 void load_data(struct Node **list) {
-    char home[50];
-    strcpy(home, getenv("HOME"));
-    char path[60];
-    strcpy(path, strcat(home, FILENAME));
+    const char *home = getenv("HOME");
+    if (!home) {
+        fprintf(stderr, "HOME env variable not set\n");
+        exit(1);
+    }
 
-    FILE *file = NULL;
-    file = fopen(path, "r");
-    if (file == NULL) {
-        printf("File not found\n");
+    char path[PATH_MAX];
+    snprintf(path, sizeof(path), "%s/%s", home, FILENAME);
+
+    FILE *file = fopen(path, "r");
+    if (!file) {
+        fprintf(stderr, "File addresses.csv not found in user's home directory\n");
         return;
     }
 
@@ -21,13 +26,15 @@ void load_data(struct Node **list) {
     while (fgets(line, sizeof(line), file)) {
         struct Node *node = NULL;
         if (strcmp(line, "\n") == 0) {
-            continue; // skip empty lines
+            continue;
         }
+
         node = create_record(line);
         if (node != NULL) {
-            fill_list(list, node);
+            add_last(list, node);
         }
     }
 
+    fclose(file);
 }
 

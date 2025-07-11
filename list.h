@@ -12,7 +12,6 @@ struct Node {
 
 struct Node *create_record(char *line);
 struct Node *create_node(char *name, char *surname, char *email, char *phone);
-void fill_list(struct Node **list, struct Node *node);
 void add_last(struct Node **list, struct Node *node);
 void wipe_list(struct Node **list);
 struct Node* delete_at_pos(struct Node **list, int pos);

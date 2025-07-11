@@ -41,19 +41,6 @@ struct Node *create_node(char *name, char *surname, char *email, char *phone) {
     return new_node;
 }
 
-void fill_list(struct Node **list, struct Node *node) {
-    struct Node *head = *list;
-    if (head == NULL) {
-        *list = node;
-        return;
-    }
-
-    while (head->next !=NULL) {
-        head = head->next;
-    }
-    head->next = node;
-}
-
 void add_last(struct Node **list, struct Node *node) {
     struct Node *head = *list;
     if (head == NULL) {

@@ -13,10 +13,10 @@
 void menu (struct Node **list) {
     int choice;
     load_data(list);
-    if (list != NULL) {
+    if (*list != NULL) {
         printf("List loaded\n");
     } else {
-        printf("List not found. Starting empty\n");
+        printf("Starting empty\n");
     }
     while (1) {
         printf("Address book\n");
@@ -70,8 +70,6 @@ void menu (struct Node **list) {
 
             struct Node *new_rec = create_node(name, surname, email, phone);
             add_last(list, new_rec);
-            
-
 
         }
 
