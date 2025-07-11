@@ -1,3 +1,7 @@
+/*
+ * This code file implements the TUI for the address book project.
+*/
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -11,10 +15,13 @@
 #define EMAIL_MAX 40
 #define PHONE_MAX 15
 
+#define CLS() {printf("Press any key to continue...\n"); getchar(); system("clear");}
+
 void menu (struct Node **list) {
     int choice;
     int ch;
     int pos;
+    int del;
 
     char buf[BUFFER_SIZE];
     char name[NAME_MAX];
@@ -32,22 +39,21 @@ void menu (struct Node **list) {
         printf("---------------------------------------\n");
         printf("Address book\n");
         printf("1. Print full address book\n");
-        printf("2. Add new address to the book\n");
+        printf("2. Add a new address to the book\n");
+        printf("3. Delete address(-es)\n");
         printf("Enter choice: ");
         scanf("%d", &choice);
-        getchar();
-        system("clear");
+        CLS();
 
         if (choice == 1) {
             //load_data(list);
             printf("All entries:\n");
             print_list(*list);
             //wipe_list(list);
-            printf("Press any key to continue...\n");
-            getchar();
-            system("clear");            
-        } else if (choice == 2 || choice == 3) {
-
+            CLS();       
+        } else if (choice == 2) {
+            printf("---------------------------------------\n");
+            printf("Add a new address\n");           
             printf("Enter name: ");
             if (fgets(buf, BUFFER_SIZE, stdin)) {
                 strtok(buf, "\n");
@@ -76,31 +82,58 @@ void menu (struct Node **list) {
                 phone[PHONE_MAX - 1] = '\0';
             }
 
-            struct Node *new_rec = create_node(name, surname, email, phone);
-            
+            struct Node *new_rec = create_node(name, surname, email, phone);     
 
             printf("---------------------------------------\n");
             printf("Select where to insert the new address:\n");
             printf("1 - At the end of the book\n");
             printf("2 - At a selected position\n");
             scanf("%d", &ch);
-            getchar();
-            system("clear");
+            CLS(); 
             
             if (ch == 1) {
-               if (add_last(list, new_rec) == 0) 
-                   printf("Entry added. Press any key to continue.\n");
+                add_last(list, new_rec);
 
-               getchar();
-               system("clear");
+                CLS();
             } else if (ch == 2) {
                 printf("Enter position: ");
                 scanf("%d", &pos);
-                if (insert_at_pos(list, new_rec, pos) == 0)
-                    printf("Entry added. Press any key to continue.\n");
+                CLS();
+                insert_at_pos(list, new_rec, pos);
 
-                getchar();
-                system("clear");
+                CLS();
+            }
+        } else if (choice == 3) {
+            printf("---------------------------------------\n");
+            printf("Select what to delete:\n");
+            printf("1 - A single entry by position\n");
+            printf("2 - All entries in the address book\n");
+            printf("Enter your choice: ");
+            scanf("%d", &ch);
+            CLS();
+
+            if (ch == 1) {
+                printf("---------------------------------------\n");
+                printf("Delete an address by position\n");
+                printf("\nEnter position: ");
+                scanf("%d", &pos);
+                CLS();
+                delete_at_pos(list, pos);
+
+                CLS();
+            } else if (ch == 2) {
+                printf("---------------------------------------\n");
+                printf("Delete entire list?\n");
+                printf("1 - Yes\n2 - No\n");
+                printf("Enter your choice: ");
+                scanf("%d", &del);
+                //CLS();
+                if (del == 1)
+                    wipe_list(list);
+                    getchar();
+
+                CLS();
+
             }
         }
 

@@ -1,3 +1,7 @@
+/*
+ * This code code file implements I/O file operations for the address book project.
+*/
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

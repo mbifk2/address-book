@@ -1,14 +1,13 @@
+/*
+ * This code file implements a singly-linked list of nodes
+ * that store address data.
+*/
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "list.h"
 #define SEPARATOR ","
-
-/*
- * This code file implements a singly-linked list of nodes
- * that store record data.
-*/
-
 
 struct Node *create_record(char *line) {
     struct Node *new_node = NULL;
@@ -41,14 +40,15 @@ struct Node *create_node(char *name, char *surname, char *email, char *phone) {
     return new_node;
 }
 
-int add_last(struct Node **list, struct Node *node) {
+void add_last(struct Node **list, struct Node *node) {
     if (node == NULL)
-        return 1;
+        fprintf(stderr, "Cannot insert an empty entry.\n");
 
     struct Node *head = *list;
     if (head == NULL) {
         *list = node;
-        return 0;
+        printf("New node with name %s inserted as first entry of list.\n", node->name);
+        return;
     } else {
         struct Node *tail = head;
         while (tail->next != NULL) {
@@ -56,12 +56,17 @@ int add_last(struct Node **list, struct Node *node) {
         }
         tail->next = node;
 
-        return 0;
+        printf("New node with name %s added to end of list\n", node->name);
     }
 }
 
 void wipe_list(struct Node **list) {
     struct Node *head = *list;
+    if (head == NULL) {
+        printf("List is empty\n");
+        return;
+    }
+
     struct Node *next;
     while (head != NULL) {
         next = head->next;
@@ -69,18 +74,20 @@ void wipe_list(struct Node **list) {
         head = next;
     }
     *list = NULL;
+    printf("List wiped.\n");
 }
 
-int insert_at_pos(struct Node **list, struct Node *node, int pos) {
+void insert_at_pos(struct Node **list, struct Node *node, int pos) {
     if (pos < 1) {
         fprintf(stderr, "Invalid position provided.\n");
-        return 1;
+        return;
     }
 
     if (pos == 1) {
         node->next = *list;
         *list = node;
-        return 0;
+        printf("Entry with name %s inserted as top member of list\n",node->name);
+        return;
     }
 
     struct Node *curr = *list;
@@ -90,12 +97,14 @@ int insert_at_pos(struct Node **list, struct Node *node, int pos) {
 
     if (curr == NULL) {
         fprintf(stderr, "Position is out of bounds.\n");
-        return 1;
+        return;
     }
 
     node->next = curr->next;
     curr->next = node;
-    return 0;
+
+    printf("Entry with name %s inserted at %d\n",node->name, pos);
+    return;
 }
 
 void delete_at_pos(struct Node **list, int pos) {
@@ -110,6 +119,8 @@ void delete_at_pos(struct Node **list, int pos) {
     if (pos == 1) {
         head = head->next;
         free(temp);
+
+        printf("Top entry deleted.\n");
         return;
     }
 
@@ -120,12 +131,14 @@ void delete_at_pos(struct Node **list, int pos) {
     }
 
     if (temp == NULL) {
-        printf("Out of bounds\n");
+        fprintf(stderr,"Selected position is out of bounds.\n");
         return;
     }
 
     prev->next = temp->next;
     free(temp);
+
+    printf("Entry deleted at position %d\n", pos);
 }
 
 void print_list(struct Node *list) {
