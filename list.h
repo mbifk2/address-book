@@ -3,10 +3,10 @@
 */
 
 struct Node {
-    char name[20];
-    char surname[20];
-    char email[30];
-    char phone[15];
+    char *name;
+    char *surname;
+    char *email;
+    char *phone;
     struct Node *next;
 };
 

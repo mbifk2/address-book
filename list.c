@@ -28,14 +28,26 @@ struct Node *create_record(char *line) {
 
 struct Node *create_node(char *name, char *surname, char *email, char *phone) {
     struct Node *new_node = NULL;
-    new_node = (struct Node *) malloc(sizeof(struct Node));
+    new_node = (struct Node *)malloc(sizeof(struct Node));
+    
     if (new_node == NULL) {
+        return NULL;        
+    }
+
+    new_node->name = strdup(name);
+    new_node->surname = strdup(surname);
+    new_node->email = strdup(email);
+    new_node->phone = strdup(phone);
+
+    if (!new_node->name || !new_node->surname || !new_node->email || !new_node->phone) {
+        free(new_node->name);
+        free(new_node->surname);
+        free(new_node->email);
+        free(new_node->phone);
+        free(new_node);
         return NULL;
     }
-    strcpy(new_node->name, name);
-    strcpy(new_node->surname, surname);
-    strcpy(new_node->email, email);
-    strcpy(new_node->phone, phone);
+
     new_node->next = NULL;
     return new_node;
 }
@@ -63,13 +75,17 @@ void add_last(struct Node **list, struct Node *node) {
 void wipe_list(struct Node **list) {
     struct Node *head = *list;
     if (head == NULL) {
-        printf("List is empty\n");
+        printf("List is empty.\n");
         return;
     }
 
     struct Node *next;
     while (head != NULL) {
         next = head->next;
+        free(head->name);
+        free(head->surname);
+        free(head->email);
+        free(head->phone);
         free(head);
         head = next;
     }

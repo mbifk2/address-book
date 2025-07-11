@@ -1,40 +1,72 @@
 /*
  * This code file implements the TUI for the address book project.
-*/
+ */
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/types.h>
 #include "list.h"
 #include "io.h"
 
-#define BUFFER_SIZE 128
-#define NAME_MAX 20
-#define SURNAME_MAX 20
-#define EMAIL_MAX 40
-#define PHONE_MAX 15
+void cls()
+{
+    printf("Press any key to continue...\n");
+    getchar();
+    system("clear");
+}
 
-#define CLS() {printf("Press any key to continue...\n"); getchar(); system("clear");}
+void trim_nline(char *str)
+{
+    if (str) {
+        char *nl = strchr(str, '\n');
 
-void menu (struct Node **list) {
+        if (nl)
+            *nl = '\0';
+    }
+}
+
+char *r_line(const char *prt)
+{
+    char *l = NULL;
+    size_t len = 0;
+
+    printf("%s", prt);
+    ssize_t nread = getline(&l, &len, stdin);
+
+    if (nread == -1)
+    {
+        free(l);
+        return NULL;
+    }
+
+    trim_nline(l);
+    return l;
+}
+
+void menu(struct Node **list)
+{
     int choice;
     int ch;
     int pos;
     int del;
 
-    char buf[BUFFER_SIZE];
-    char name[NAME_MAX];
-    char surname[SURNAME_MAX];
-    char email[EMAIL_MAX];
-    char phone[PHONE_MAX];
+    char *name;
+    char *surname;
+    char *email;
+    char *phone;
 
     load_data(list);
-    if (*list != NULL) {
+    if (*list != NULL)
+    {
         printf("List loaded\n");
-    } else {
+    }
+    else
+    {
         printf("Starting empty\n");
     }
-    while (1) {
+    while (1)
+    {
         printf("---------------------------------------\n");
         printf("Address book\n");
         printf("1. Print full address book\n");
@@ -44,128 +76,134 @@ void menu (struct Node **list) {
         printf("5. Quit\n");
         printf("Enter choice: ");
         scanf("%d", &choice);
-        CLS();
+        cls();
 
-        if (choice == 1) {
-            //load_data(list);
+        if (choice == 1)
+        {
+            // load_data(list);
             printf("All entries:\n");
             print_list(*list);
-            //wipe_list(list);
-            CLS();       
-        } else if (choice == 2) {
+            // wipe_list(list);
+            cls();
+        }
+        else if (choice == 2)
+        {
             printf("---------------------------------------\n");
-            printf("Add a new address\n");           
-            printf("Enter name: ");
-            if (fgets(buf, BUFFER_SIZE, stdin)) {
-                strtok(buf, "\n");
-                strncpy(name, buf, NAME_MAX);
-                name[NAME_MAX - 1] = '\0';
+            printf("Add a new address\n");
+            name =  r_line("Enter name: ");
+            surname = r_line("Enter surname: ");
+            email = r_line("Enter email: ");
+            phone = r_line("Enter phone number: ");
+
+            if (name && surname && email && phone)
+            {
+                struct Node *new_rec = create_node(name, surname, email, phone);
+
+                printf("---------------------------------------\n");
+                printf("Select where to insert the new address:\n");
+                printf("1 - At the end of the book\n");
+                printf("2 - At a selected position\n");
+                scanf("%d", &ch);
+                cls();
+
+                if (ch == 1)
+                {
+                    add_last(list, new_rec);
+                    cls();
+                }
+                else if (ch == 2)
+                {
+                    printf("Enter position: ");
+                    scanf("%d", &pos);
+                    cls();
+                    insert_at_pos(list, new_rec, pos);
+
+                    cls();
+                }
             }
 
-            printf("Enter surname: ");
-            if (fgets(buf, BUFFER_SIZE, stdin)) {
-                strtok(buf, "\n");
-                strncpy(surname, buf, SURNAME_MAX);
-                surname[SURNAME_MAX - 1] = '\0';
-            }
-
-            printf("Enter email: ");
-            if (fgets(buf, BUFFER_SIZE, stdin)) {
-                strtok(buf, "\n");
-                strncpy(email, buf, EMAIL_MAX);
-                email[EMAIL_MAX - 1] = '\0';
-            }
-
-            printf("Enter phone number: ");
-            if (fgets(buf, BUFFER_SIZE, stdin)) {
-                strtok(buf, "\n");
-                strncpy(phone, buf, PHONE_MAX);
-                phone[PHONE_MAX - 1] = '\0';
-            }
-
-            struct Node *new_rec = create_node(name, surname, email, phone);     
-
-            printf("---------------------------------------\n");
-            printf("Select where to insert the new address:\n");
-            printf("1 - At the end of the book\n");
-            printf("2 - At a selected position\n");
-            scanf("%d", &ch);
-            CLS(); 
-            
-            if (ch == 1) {
-                add_last(list, new_rec);
-
-                CLS();
-            } else if (ch == 2) {
-                printf("Enter position: ");
-                scanf("%d", &pos);
-                CLS();
-                insert_at_pos(list, new_rec, pos);
-
-                CLS();
-            }
-        } else if (choice == 3) {
+            free(name);
+            free(surname);
+            free(email);
+            free(phone);
+        }
+        else if (choice == 3)
+        {
             printf("---------------------------------------\n");
             printf("Select what to delete:\n");
             printf("1 - A single entry by position\n");
             printf("2 - All entries in the address book\n");
             printf("Enter your choice: ");
             scanf("%d", &ch);
-            CLS();
+            cls();
 
-            if (ch == 1) {
+            if (ch == 1)
+            {
                 printf("---------------------------------------\n");
                 printf("Delete an address by position\n");
                 printf("\nEnter position: ");
                 scanf("%d", &pos);
-                CLS();
+                cls();
                 delete_at_pos(list, pos);
 
-                CLS();
-            } else if (ch == 2) {
+                cls();
+            }
+            else if (ch == 2)
+            {
                 printf("---------------------------------------\n");
                 printf("Delete entire list?\n");
                 printf("1 - Yes\n2 - No\n");
                 printf("Enter your choice: ");
                 scanf("%d", &del);
-                //CLS();
+                // CLS();
                 if (del == 1)
                     wipe_list(list);
-                    getchar();
+                getchar();
 
-                CLS();
-
+                cls();
             }
-        } else if (choice == 4)
+        }
+        else if (choice == 4)
         {
             printf("---------------------------------------\n");
             printf("Find an address\n");
             printf("1 - By position\n");
             printf("2 - By name, surname, email or phone number\n");
             scanf("%d", &ch);
-            CLS();
-            if (ch == 1) {
+            cls();
+            if (ch == 1)
+            {
+                printf("---------------------------------------\n");
+                printf("Find address by position\n");
                 printf("Enter position: ");
                 scanf("%d", &pos);
-                CLS();
-                
+                cls();
+
                 struct Node *found = find_by_pos(list, pos);
-                if (found != NULL) {
+                if (found != NULL)
+                {
                     printf("Found node at position %d:\n", pos);
                     print_single_node(found);
-                    CLS();
-                } else {
-                    printf("List has no node at position %d\n", pos);
-                    CLS();  
+                    cls();
                 }
-
+                else
+                {
+                    printf("List has no node at position %d\n", pos);
+                    cls();
+                }
             }
-
-        } else if (choice == 5) {
+            else if (ch == 2)
+            {
+                printf("---------------------------------------\n");
+                printf("Find address by field\n");
+                printf("Enter field\n");
+            }
+        }
+        else if (choice == 5)
+        {
             printf("Clearing list...\n");
             wipe_list(list);
             exit(0);
         }
-
     }
 }
