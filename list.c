@@ -70,11 +70,13 @@ void add_last(struct Node **list, struct Node *node) {
 
 void wipe_list(struct Node **list) {
     struct Node *head = *list;
-    while (head) {
-        struct Node *tmp = head;
-        head = head->next;
-        free(tmp);
+    struct Node *next;
+    while (head != NULL) {
+        next = head->next;
+        free(head);
+        head = next;
     }
+    *list = NULL;
 }
 
 struct Node* delete_at_pos(struct Node **list, int pos) {

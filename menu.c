@@ -16,7 +16,11 @@ void menu (struct Node **head) {
         if (choice == 1)
         {
             load_data(head);
-            print_list(*head);  
+            print_list(*head);
+            wipe_list(head);
+            getchar();
+            system("clear");
+            //wipe_list(head);
         }
 
     }
