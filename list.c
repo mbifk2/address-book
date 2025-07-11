@@ -41,17 +41,22 @@ struct Node *create_node(char *name, char *surname, char *email, char *phone) {
     return new_node;
 }
 
-void add_last(struct Node **list, struct Node *node) {
+int add_last(struct Node **list, struct Node *node) {
+    if (node == NULL)
+        return 1;
+
     struct Node *head = *list;
     if (head == NULL) {
         *list = node;
-        return;
+        return 0;
     } else {
         struct Node *tail = head;
         while (tail->next != NULL) {
             tail = tail->next;
         }
         tail->next = node;
+
+        return 0;
     }
 }
 
@@ -66,11 +71,38 @@ void wipe_list(struct Node **list) {
     *list = NULL;
 }
 
-struct Node* delete_at_pos(struct Node **list, int pos) {
+int insert_at_pos(struct Node **list, struct Node *node, int pos) {
+    if (pos < 1) {
+        fprintf(stderr, "Invalid position provided.\n");
+        return 1;
+    }
+
+    if (pos == 1) {
+        node->next = *list;
+        *list = node;
+        return 0;
+    }
+
+    struct Node *curr = *list;
+    for (int i = 1; i < pos - 1 && curr != NULL; i++) {
+        curr = curr->next;
+    }
+
+    if (curr == NULL) {
+        fprintf(stderr, "Position is out of bounds.\n");
+        return 1;
+    }
+
+    node->next = curr->next;
+    curr->next = node;
+    return 0;
+}
+
+void delete_at_pos(struct Node **list, int pos) {
     struct Node *head = *list;
     if (head == NULL) {
         printf("List is empty\n");
-        return head;
+        return;
     }
 
     struct Node *temp = head;
@@ -78,7 +110,7 @@ struct Node* delete_at_pos(struct Node **list, int pos) {
     if (pos == 1) {
         head = head->next;
         free(temp);
-        return head;
+        return;
     }
 
     struct Node *prev = NULL;
@@ -89,20 +121,18 @@ struct Node* delete_at_pos(struct Node **list, int pos) {
 
     if (temp == NULL) {
         printf("Out of bounds\n");
-        return head;
+        return;
     }
 
     prev->next = temp->next;
     free(temp);
-
-    return head;
 }
 
 void print_list(struct Node *list) {
     struct Node *head = list;
     int i = 1;
     while (head != NULL) {
-        printf("| %d. %s | %s | %s | %s |", i, head->name, head->surname, head->email, head->phone);
+        printf("\t%d.\t %s\t | %s\t | %s\t | %s \n", i, head->name, head->surname, head->email, head->phone);
             head = head->next;
             i++;
     }
