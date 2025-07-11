@@ -5,10 +5,13 @@
 #define FILENAME "/addresses.csv"
 
 void load_data(struct Node **list) {
-    char *home = getenv("HOME");
-    const char *path = strcat(home, FILENAME);
+    char home[50];
+    strcpy(home, getenv("HOME"));
+    char path[60];
+    strcpy(path, strcat(home, FILENAME));
 
-    FILE *file = fopen(path, "r");
+    FILE *file = NULL;
+    file = fopen(path, "r");
     if (file == NULL) {
         printf("File not found\n");
         return;

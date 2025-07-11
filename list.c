@@ -6,7 +6,7 @@
 
 /*
  * This code file implements a singly-linked list of nodes
- * that store Record objects.
+ * that store record data.
 */
 
 
@@ -18,9 +18,9 @@ struct Node *create_record(char *line) {
     char *phone;
 
     name = strtok(line, SEPARATOR);
-    surname = strtok(line, SEPARATOR);
-    email = strtok(line, SEPARATOR);
-    phone = strtok(line, SEPARATOR);
+    surname = strtok(NULL, SEPARATOR);
+    email = strtok(NULL, SEPARATOR);
+    phone = strtok(NULL, SEPARATOR);
 
     new_node = create_node(name, surname, email, phone);
 
@@ -113,7 +113,7 @@ void print_list(struct Node *list) {
     struct Node *head = list;
     int i = 1;
     while (head != NULL) {
-        printf("%d. %s | %s | %s | %s |", i, head->name, head->surname, head->email, head->phone);
+        printf("| %d. %s | %s | %s | %s |", i, head->name, head->surname, head->email, head->phone);
             head = head->next;
             i++;
     }

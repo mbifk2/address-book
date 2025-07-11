@@ -5,7 +5,6 @@
 #include "io.h"
 
 void menu (struct Node **head) {
-    struct Node *list = NULL;
     int choice;
     while (1) {
         printf("Address book\n");
@@ -16,7 +15,7 @@ void menu (struct Node **head) {
 
         if (choice == 1)
         {
-            load_data(&list);
+            load_data(head);
             print_list(*head);  
         }
 
