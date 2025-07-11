@@ -57,7 +57,7 @@ void fill_list(struct Node **list, struct Node *node) {
 void add_last(struct Node **list, struct Node *node) {
     struct Node *head = *list;
     if (head == NULL) {
-        head = node;
+        *list = node;
         return;
     } else {
         struct Node *tail = head;

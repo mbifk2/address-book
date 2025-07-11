@@ -4,23 +4,75 @@
 #include "list.h"
 #include "io.h"
 
-void menu (struct Node **head) {
+#define BUFFER_SIZE 128
+#define NAME_MAX 20
+#define SURNAME_MAX 20
+#define EMAIL_MAX 40
+#define PHONE_MAX 15
+
+void menu (struct Node **list) {
     int choice;
+    load_data(list);
+    if (list != NULL) {
+        printf("List loaded\n");
+    } else {
+        printf("List not found. Starting empty\n");
+    }
     while (1) {
         printf("Address book\n");
         printf("1. Print address book\n");
+        printf("2. Add new address to the end of the book\n");
         printf("Enter number of choice:\n");
         scanf("%d", &choice);
         getchar();
 
-        if (choice == 1)
-        {
-            load_data(head);
-            print_list(*head);
-            wipe_list(head);
+        if (choice == 1) {
+            //load_data(list);
+            print_list(*list);
+            wipe_list(list);
+            printf("Press any key to continue...\n");
             getchar();
-            system("clear");
-            //wipe_list(head);
+            system("clear");            
+        } else if (choice == 2 || choice == 3) {
+            char buf[BUFFER_SIZE];
+            char name[NAME_MAX];
+            char surname[SURNAME_MAX];
+            char email[EMAIL_MAX];
+            char phone[PHONE_MAX];
+
+            printf("Enter name:\n");
+            if (fgets(buf, BUFFER_SIZE, stdin)) {
+                strtok(buf, "\n");
+                strncpy(name, buf, NAME_MAX);
+                name[NAME_MAX - 1] = '\0';
+            }
+
+            printf("Enter surname:\n");
+            if (fgets(buf, BUFFER_SIZE, stdin)) {
+                strtok(buf, "\n");
+                strncpy(surname, buf, SURNAME_MAX);
+                surname[SURNAME_MAX - 1] = '\0';
+            }
+
+            printf("Enter email:\n");
+            if (fgets(buf, BUFFER_SIZE, stdin)) {
+                strtok(buf, "\n");
+                strncpy(email, buf, EMAIL_MAX);
+                email[EMAIL_MAX - 1] = '\0';
+            }
+
+            printf("Enter phone number:\n");
+            if (fgets(buf, BUFFER_SIZE, stdin)) {
+                strtok(buf, "\n");
+                strncpy(phone, buf, PHONE_MAX);
+                phone[PHONE_MAX - 1] = '\0';
+            }
+
+            struct Node *new_rec = create_node(name, surname, email, phone);
+            add_last(list, new_rec);
+            
+
+
         }
 
     }
