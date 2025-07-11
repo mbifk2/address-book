@@ -138,6 +138,28 @@ void menu (struct Node **list) {
             }
         } else if (choice == 4)
         {
+            printf("---------------------------------------\n");
+            printf("Find an address\n");
+            printf("1 - By position\n");
+            printf("2 - By name, surname, email or phone number\n");
+            scanf("%d", &ch);
+            CLS();
+            if (ch == 1) {
+                printf("Enter position: ");
+                scanf("%d", &pos);
+                CLS();
+                
+                struct Node *found = find_by_pos(list, pos);
+                if (found != NULL) {
+                    printf("Found node at position %d:\n", pos);
+                    print_single_node(found);
+                    CLS();
+                } else {
+                    printf("List has no node at position %d\n", pos);
+                    CLS();  
+                }
+
+            }
 
         } else if (choice == 5) {
             printf("Clearing list...\n");

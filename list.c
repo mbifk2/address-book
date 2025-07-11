@@ -141,6 +141,35 @@ void delete_at_pos(struct Node **list, int pos) {
     printf("Entry deleted at position %d\n", pos);
 }
 
+struct Node *find_by_pos(struct Node **list, int pos) {
+    if (*list == NULL) {
+        printf("List is empty.\n");
+        return NULL;
+    }
+
+    struct Node *curr = *list;
+    int i = 1;
+    while (curr != NULL) {
+        if (i == pos) {
+            return curr;
+        }
+        i++;
+        curr = curr->next;
+    }
+
+    return NULL;
+
+}
+
+void print_single_node (struct Node *node) {
+    if (node == NULL) {
+        printf("Nothing to print.\n");
+        return;
+    }
+
+    printf("\t %s\t | %s\t | %s\t | %s \n", node->name, node->surname, node->email, node->phone);
+}
+
 void print_list(struct Node *list) {
     struct Node *head = list;
     int i = 1;
