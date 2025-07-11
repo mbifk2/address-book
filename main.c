@@ -3,12 +3,32 @@
 */
 
 #include <stdio.h>
+#include <stdlib.h>
+#include <signal.h>
 #include "list.h"
 #include "menu.h"
 
+struct Node *list;
+
+void sigint(int sig) {
+    printf("\nSIGINT received. Freeing memory...\n");
+    wipe_list(&list);
+    exit(0);
+}
+
+void sigquit(int sig) {
+    printf("\nSIGQUIT received. Cleaning up...\n");
+    wipe_list(&list);
+    exit(0);
+}
+
 int main(void)
 {
-    struct Node *list = NULL;
+    signal(SIGINT, sigint);
+    signal(SIGQUIT, sigquit);
+
+    list = NULL;
     menu(&list);
+
     return 0;
 }

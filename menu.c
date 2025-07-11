@@ -5,7 +5,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <ctype.h>
 #include "list.h"
 #include "io.h"
 
@@ -41,6 +40,8 @@ void menu (struct Node **list) {
         printf("1. Print full address book\n");
         printf("2. Add a new address to the book\n");
         printf("3. Delete address(-es)\n");
+        printf("4. Find an address\n");
+        printf("5. Quit\n");
         printf("Enter choice: ");
         scanf("%d", &choice);
         CLS();
@@ -135,6 +136,13 @@ void menu (struct Node **list) {
                 CLS();
 
             }
+        } else if (choice == 4)
+        {
+
+        } else if (choice == 5) {
+            printf("Clearing list...\n");
+            wipe_list(list);
+            exit(0);
         }
 
     }
