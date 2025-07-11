@@ -5,19 +5,20 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <signal.h>
+#include <unistd.h>
 #include "list.h"
 #include "menu.h"
 
 struct Node *list;
 
 void sigint(int sig) {
-    printf("\nSIGINT received. Freeing memory...\n");
+    write(0, "\nSIGINT received. Freeing memory...\n", 33);
     wipe_list(&list);
     exit(0);
 }
 
 void sigquit(int sig) {
-    printf("\nSIGQUIT received. Cleaning up...\n");
+    write(0, "\nSIGQUIT received. Cleaning up...\n", 35);
     wipe_list(&list);
     exit(0);
 }
