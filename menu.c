@@ -9,7 +9,7 @@
 #include "list.h"
 #include "io.h"
 
-void cls()
+void cont_cls()
 {
     printf("Press any key to continue...\n");
     getchar();
@@ -47,7 +47,24 @@ char *r_line(const char *prt)
     return l;
 }
 
+int pr_int(const char *prt, int min, int max) {
+    while (1) {
+        char *ipt = r_line(prt);
 
+        if (!ipt) {
+            continue;
+        }
+
+        int val = atoi(ipt);
+        free(ipt);
+
+        if (val >= min && val <= max) {
+            return val;
+        }
+
+        printf("Invalid input. Enter a number between %d and %d.\n", min, max);
+    }
+}
 
 void menu(struct Node **list)
 {
@@ -80,26 +97,25 @@ void menu(struct Node **list)
         printf("3. Delete address(-es)\n");
         printf("4. Find an address\n");
         printf("5. Quit\n");
-        printf("Enter choice: ");
-        scanf("%d", &choice);
-        cls();
+        choice = pr_int("Enter choice: ", 1, 5);
+
+        system("clear");
 
         if (choice == 1)
         {
-            // load_data(list);
             printf("All entries:\n");
             print_list(*list);
-            // wipe_list(list);
-            cls();
+            cont_cls();
         }
         else if (choice == 2)
         {
             printf("---------------------------------------\n");
             printf("Add a new address\n");
+
             name =  r_line("Enter name: ");
             surname = r_line("Enter surname: ");
             email = r_line("Enter email: ");
-            phone = r_line("Enter phone number: ");
+            phone = r_line("Enter phone number: ");                
 
             if (name && surname && email && phone)
             {
@@ -109,22 +125,34 @@ void menu(struct Node **list)
                 printf("Select where to insert the new address:\n");
                 printf("1 - At the end of the book\n");
                 printf("2 - At a selected position\n");
-                scanf("%d", &ch);
-                cls();
+                printf("3 - Back\n");
+                ch = pr_int("Enter choice: ", 1, 3);
+                system("clear");
 
                 if (ch == 1)
                 {
                     add_last(list, new_rec);
-                    cls();
+                    cont_cls();
                 }
                 else if (ch == 2)
                 {
-                    printf("Enter position: ");
-                    scanf("%d", &pos);
-                    cls();
+                    printf("---------------------------------------\n");
+                    printf("Insert an address by position\n");
+                    pos = pr_int("Enter position: ", 1, __INT32_MAX__);
                     insert_at_pos(list, new_rec, pos);
-
-                    cls();
+                    cont_cls();
+                }
+                else if (ch == 3) {
+                    free(name);
+                    free(surname);
+                    free(email);
+                    free(phone);
+                    free(new_rec->name);
+                    free(new_rec->surname);
+                    free(new_rec->email);
+                    free(new_rec->phone);
+                    free(new_rec);                   
+                    continue;
                 }
             }
 
@@ -139,33 +167,32 @@ void menu(struct Node **list)
             printf("Select what to delete:\n");
             printf("1 - A single entry by position\n");
             printf("2 - All entries in the address book\n");
-            printf("Enter your choice: ");
-            scanf("%d", &ch);
-            cls();
+            printf("3 - Back\n");
+            ch = pr_int("Enter choice: ", 1, 3);
+            system("clear");
 
             if (ch == 1)
             {
                 printf("---------------------------------------\n");
                 printf("Delete an address by position\n");
-                printf("\nEnter position: ");
-                scanf("%d", &pos);
-                cls();
+                pos = pr_int("Enter position: ", 1, __INT32_MAX__);
                 delete_at_pos(list, pos);
-
-                cls();
+                cont_cls();
             }
             else if (ch == 2)
             {
                 printf("---------------------------------------\n");
                 printf("Delete entire list?\n");
                 printf("1 - Yes\n2 - No\n");
-                printf("Enter your choice: ");
-                scanf("%d", &del);
-                if (del == 1)
+                del = pr_int("Enter your choice: ", 1, 2);
+                if (del == 1) {
                     wipe_list(list);
-                getchar();
+                }
 
-                cls();
+                cont_cls();
+            }
+            else if (ch == 3) {
+                continue;
             }
         }
         else if (choice == 4)
@@ -173,45 +200,45 @@ void menu(struct Node **list)
             printf("---------------------------------------\n");
             printf("Find an address\n");
             printf("1 - By position\n");
-            printf("2 - General find by search term\n");
+            printf("2 - General find by all fields\n");
             printf("3 - Find by specific field\n");
-            scanf("%d", &ch);
-            cls();
+            printf("4 - Back\n");
+            ch = pr_int("Enter choice: ", 1, 4);
+            system("clear");
+
             if (ch == 1)
             {
                 printf("---------------------------------------\n");
                 printf("Find address by position\n");
-                printf("Enter position: ");
-                scanf("%d", &pos);
-                cls();
-
+                pos = pr_int("Enter position: ", 1, __INT32_MAX__);                
                 struct Node *found = find_by_pos(list, pos);
+
                 if (found != NULL)
                 {
                     printf("Found node at position %d:\n", pos);
                     print_single_node(found);
-                    cls();
+                    cont_cls();
                 }
                 else
                 {
                     printf("List has no node at position %d\n", pos);
-                    cls();
+                    cont_cls();
                 }
             }
             else if (ch == 2)
             {
                 printf("---------------------------------------\n");
-                printf("Find address by field\n");
+                printf("Search all address fields\n");
                 q = r_line("Enter name, surname, email or phone number: ");
                 m = partial_find_by_field(*list, q);
-                //cls();
+
                 if (m != NULL) {
                     printf("Found matches:\n");
                     print_list(m);
-                    cls();
+                    cont_cls();
                 } else {
                     printf("No matches found.\n");
-                    cls();
+                    cont_cls();
                 }
                 wipe_list(&m);
                 free(q);
@@ -219,26 +246,33 @@ void menu(struct Node **list)
             }
             else if (ch == 3) {
                 printf("---------------------------------------\n");
-                printf("Search by specific field\n");
+                printf("Find address by specific field\n");
                 printf("1 - Name\n");
                 printf("2 - Surname\n");
                 printf("3 - Email address\n");
                 printf("4 - Phone number\n");
-                scanf("%d", &f_id);
-                cls();
+                printf("5 - Back\n");
+                f_id = pr_int("Enter choice: ", 1, 5);
 
+                if (f_id == 5) {
+                    continue;
+                }
+                
                 q = r_line("Enter search term: ");
                 m = find_by_spec(*list, q, f_id);
                 if (m != NULL) {
                     printf("Found matches:\n");
                     print_list(m);
-                    cls();
+                    cont_cls();
                 } else {
                     printf("No matches found.\n");
-                    cls();
+                    cont_cls();
                 }
                 wipe_list(&m);
                 free(q);
+            }
+            else if (ch == 4) {
+                continue;
             }
         } 
         else if (choice == 5)

@@ -22,7 +22,7 @@ struct Node *create_record(char *line) {
     phone = strtok(NULL, SEPARATOR);
 
     if (!name || !surname || !email || !phone) {
-        fprintf(stderr, "Skipped incorrectly formed line\n");
+        fprintf(stderr, "Skipped incorrectly formed line.\n");
         return NULL;
     }
 
@@ -73,7 +73,7 @@ void add_last(struct Node **list, struct Node *node) {
         }
         tail->next = node;
 
-        printf("New node with name %s added to end of list\n", node->name);
+        printf("New node with name %s added to end of list.\n", node->name);
     }
 }
 
@@ -101,13 +101,18 @@ void wipe_list(struct Node **list) {
 void insert_at_pos(struct Node **list, struct Node *node, int pos) {
     if (pos < 1) {
         fprintf(stderr, "Invalid position provided.\n");
+        free(node->name);
+        free(node->surname);
+        free(node->email);
+        free(node->phone);
+        free(node);
         return;
     }
 
     if (pos == 1) {
         node->next = *list;
         *list = node;
-        printf("Entry with name %s inserted as top member of list\n",node->name);
+        printf("Entry with name %s inserted as top member of list.\n",node->name);
         return;
     }
 
@@ -129,7 +134,7 @@ void insert_at_pos(struct Node **list, struct Node *node, int pos) {
     node->next = curr->next;
     curr->next = node;
 
-    printf("Entry with name %s inserted at %d\n",node->name, pos);
+    printf("Entry with name %s inserted at position %d.\n",node->name, pos);
     return;
 }
 
@@ -144,12 +149,6 @@ void delete_at_pos(struct Node **list, int pos) {
 
     if (pos == 1) {
         head = head->next;
-        free(temp->name);
-        free(temp->surname);
-        free(temp->email);
-        free(temp->phone);
-        free(temp);
-
         printf("Top entry deleted.\n");
         return;
     }
