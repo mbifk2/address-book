@@ -47,6 +47,7 @@ char *r_line(const char *prt)
     return l;
 }
 
+
 int pr_int(const char *prt, int min, int max) {
     while (1) {
         char *ipt = r_line(prt);
@@ -152,11 +153,7 @@ void menu(struct Node **list)
                     free(surname);
                     free(email);
                     free(phone);
-                    free(new_rec->name);
-                    free(new_rec->surname);
-                    free(new_rec->email);
-                    free(new_rec->phone);
-                    free(new_rec);                   
+                    free_node(new_rec);              
                     continue;
                 }
             }

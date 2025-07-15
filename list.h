@@ -10,6 +10,7 @@ struct Node {
     struct Node *next;
 };
 
+void free_node(struct Node *node);
 struct Node *create_record(char *line);
 struct Node *create_node(char *name, char *surname, char *email, char *phone);
 void add_last(struct Node **list, struct Node *node);

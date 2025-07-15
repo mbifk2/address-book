@@ -9,6 +9,14 @@
 #include "list.h"
 #define SEPARATOR ","
 
+void free_node(struct Node *node) {
+    free(node->name);
+    free(node->surname);
+    free(node->email);
+    free(node->phone);
+    free(node);
+}
+
 struct Node *create_record(char *line) {
     struct Node *new_node = NULL;
     char *name;
@@ -45,11 +53,7 @@ struct Node *create_node(char *name, char *surname, char *email, char *phone) {
     new_node->phone = strdup(phone);
 
     if (!new_node->name || !new_node->surname || !new_node->email || !new_node->phone) {
-        free(new_node->name);
-        free(new_node->surname);
-        free(new_node->email);
-        free(new_node->phone);
-        free(new_node);
+        free_node(new_node);
         return NULL;
     }
 
@@ -87,11 +91,7 @@ void wipe_list(struct Node **list) {
     struct Node *next;
     while (head != NULL) {
         next = head->next;
-        free(head->name);
-        free(head->surname);
-        free(head->email);
-        free(head->phone);
-        free(head);
+        free_node(head);
         head = next;
     }
     *list = NULL;
@@ -101,11 +101,7 @@ void wipe_list(struct Node **list) {
 void insert_at_pos(struct Node **list, struct Node *node, int pos) {
     if (pos < 1) {
         fprintf(stderr, "Invalid position provided.\n");
-        free(node->name);
-        free(node->surname);
-        free(node->email);
-        free(node->phone);
-        free(node);
+        free_node(node);
         return;
     }
 
@@ -123,11 +119,7 @@ void insert_at_pos(struct Node **list, struct Node *node, int pos) {
 
     if (curr == NULL) {
         fprintf(stderr, "Position is out of bounds.\n");
-        free(node->name);
-        free(node->surname);
-        free(node->email);
-        free(node->phone);
-        free(node);
+        free_node(node);
         return;
     }
 
@@ -148,7 +140,8 @@ void delete_at_pos(struct Node **list, int pos) {
     struct Node *temp = head;
 
     if (pos == 1) {
-        head = head->next;
+        *list = head->next;
+        free_node(head);
         printf("Top entry deleted.\n");
         return;
     }
@@ -165,11 +158,7 @@ void delete_at_pos(struct Node **list, int pos) {
     }
 
     prev->next = temp->next;
-    free(temp->name);
-    free(temp->surname);
-    free(temp->email);
-    free(temp->phone);
-    free(temp);
+    free_node(temp);
 
     printf("Entry deleted at position %d\n", pos);
 }
