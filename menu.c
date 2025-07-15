@@ -30,19 +30,24 @@ char *r_line(const char *prt)
 {
     char *l = NULL;
     size_t len = 0;
+    ssize_t nread;
 
-    printf("%s", prt);
-    ssize_t nread = getline(&l, &len, stdin);
+    do {
+        printf("%s", prt);
+        nread = getline(&l, &len, stdin);
 
-    if (nread == -1)
-    {
-        free(l);
-        return NULL;
-    }
+        if (nread == -1) {
+            free(l);
+            return NULL;
+        }
 
-    trim_nline(l);
+        trim_nline(l);      
+    } while (strlen(l) == 0);
+
     return l;
 }
+
+
 
 void menu(struct Node **list)
 {
@@ -155,7 +160,6 @@ void menu(struct Node **list)
                 printf("1 - Yes\n2 - No\n");
                 printf("Enter your choice: ");
                 scanf("%d", &del);
-                // CLS();
                 if (del == 1)
                     wipe_list(list);
                 getchar();

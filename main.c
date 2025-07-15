@@ -14,13 +14,13 @@ struct Node *list;
 void sigint(int sig) {
     write(0, "\nSIGINT received. Freeing memory...\n", 33);
     wipe_list(&list);
-    exit(0);
+    exit(130);
 }
 
 void sigquit(int sig) {
     write(0, "\nSIGQUIT received. Cleaning up...\n", 35);
     wipe_list(&list);
-    exit(0);
+    exit(131);
 }
 
 int main(void)

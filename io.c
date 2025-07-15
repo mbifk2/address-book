@@ -30,6 +30,7 @@ void load_data(struct Node **list) {
     while (fgets(line, sizeof(line), file)) {
         struct Node *node = NULL;
         if (strcmp(line, "\n") == 0) {
+            fprintf(stderr, "Skipped empty line\n");
             continue;
         }
 

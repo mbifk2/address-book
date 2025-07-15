@@ -21,6 +21,11 @@ struct Node *create_record(char *line) {
     email = strtok(NULL, SEPARATOR);
     phone = strtok(NULL, SEPARATOR);
 
+    if (!name || !surname || !email || !phone) {
+        fprintf(stderr, "Skipped incorrectly formed line\n");
+        return NULL;
+    }
+
     new_node = create_node(name, surname, email, phone);
 
     return new_node;
@@ -134,6 +139,10 @@ void delete_at_pos(struct Node **list, int pos) {
 
     if (pos == 1) {
         head = head->next;
+        free(temp->name);
+        free(temp->surname);
+        free(temp->email);
+        free(temp->phone);
         free(temp);
 
         printf("Top entry deleted.\n");
@@ -152,6 +161,10 @@ void delete_at_pos(struct Node **list, int pos) {
     }
 
     prev->next = temp->next;
+    free(temp->name);
+    free(temp->surname);
+    free(temp->email);
+    free(temp->phone);
     free(temp);
 
     printf("Entry deleted at position %d\n", pos);
@@ -190,7 +203,7 @@ void print_list(struct Node *list) {
     struct Node *head = list;
     int i = 1;
     while (head != NULL) {
-        printf("\t%d.\t %s\t | %s\t | %s\t | %s \n", i, head->name, head->surname, head->email, head->phone);
+        printf("%d.\t %s\t | %s\t | %s\t | %s \n", i, head->name, head->surname, head->email, head->phone);
             head = head->next;
             i++;
     }
