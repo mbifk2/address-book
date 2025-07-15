@@ -62,6 +62,7 @@ void menu(struct Node **list)
     char *phone;
 
     char *q;
+    int f_id;
     struct Node *m;
 
     load_data(list);
@@ -172,7 +173,8 @@ void menu(struct Node **list)
             printf("---------------------------------------\n");
             printf("Find an address\n");
             printf("1 - By position\n");
-            printf("2 - By name, surname, email or phone number\n");
+            printf("2 - General find by search term\n");
+            printf("3 - Find by specific field\n");
             scanf("%d", &ch);
             cls();
             if (ch == 1)
@@ -215,7 +217,30 @@ void menu(struct Node **list)
                 free(q);
 
             }
-        }
+            else if (ch == 3) {
+                printf("---------------------------------------\n");
+                printf("Search by specific field\n");
+                printf("1 - Name\n");
+                printf("2 - Surname\n");
+                printf("3 - Email address\n");
+                printf("4 - Phone number\n");
+                scanf("%d", &f_id);
+                cls();
+
+                q = r_line("Enter search term: ");
+                m = find_by_spec(*list, q, f_id);
+                if (m != NULL) {
+                    printf("Found matches:\n");
+                    print_list(m);
+                    cls();
+                } else {
+                    printf("No matches found.\n");
+                    cls();
+                }
+                wipe_list(&m);
+                free(q);
+            }
+        } 
         else if (choice == 5)
         {
             printf("Clearing list...\n");

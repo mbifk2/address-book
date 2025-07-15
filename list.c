@@ -118,6 +118,11 @@ void insert_at_pos(struct Node **list, struct Node *node, int pos) {
 
     if (curr == NULL) {
         fprintf(stderr, "Position is out of bounds.\n");
+        free(node->name);
+        free(node->surname);
+        free(node->email);
+        free(node->phone);
+        free(node);
         return;
     }
 
@@ -198,6 +203,38 @@ struct Node *partial_find_by_field(struct Node *list, const char *q) {
         (list->surname && strstr(list->surname, q)) ||
         (list->email   && strstr(list->email, q)) ||
         (list->phone   && strstr(list->phone, q))) {
+            struct Node *c = create_node(list->name, list->surname, list->email, list->phone);
+
+            if (c) {
+                if (m == NULL) {
+                    m = tail = c;
+                } else {
+                    tail->next = c;
+                    tail = c;
+                }
+            }
+        }
+        list = list->next;
+    }
+    return m;
+}
+
+struct Node *find_by_spec(struct Node *list, const char *q, int f_id) {
+    struct Node *m = NULL;
+    struct Node *tail = NULL;
+
+    while (list != NULL) {
+        char *f = NULL;
+
+        switch (f_id) {
+            case 1: f = list->name; break;
+            case 2: f = list->surname; break;
+            case 3: f = list->email; break;
+            case 4: f = list->phone; break;
+            default: return NULL;
+        }
+
+        if (f && strstr(f, q)) {
             struct Node *c = create_node(list->name, list->surname, list->email, list->phone);
 
             if (c) {
