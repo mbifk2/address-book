@@ -103,8 +103,13 @@ void menu(struct Node **list)
 
         if (choice == 1)
         {
-            printf("All entries:\n");
-            print_list(*list);
+            if (*list != NULL) {
+                printf ("All entries: \n");
+                print_list(*list);
+            } else {
+                printf("List is empty.\n");
+            }
+
             cont_cls();
         }
         else if (choice == 2)
