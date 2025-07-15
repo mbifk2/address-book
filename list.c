@@ -246,7 +246,7 @@ void print_single_node (struct Node *node) {
     }
 
     printf("--------------------------------------------------------------------------------\n");
-    printf("| %-3s | %-20s | %-20s | %-25s | %-15s |\n", "#", "Name", "Surname", "Email", "Phone");
+    printf("| %-20s | %-20s | %-25s | %-15s |\n", "Name", "Surname", "Email", "Phone");
     printf("--------------------------------------------------------------------------------\n");
 
     printf("| %-20s | %-20s | %-25s | %-15s |\n", node->name, node->surname, node->email, node->phone);
