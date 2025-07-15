@@ -18,25 +18,25 @@ void free_node(struct Node *node) {
 }
 
 struct Node *create_record(char *line) {
-    struct Node *new_node = NULL;
-    char *name;
-    char *surname;
-    char *email;
-    char *phone;
+    char *tokens[4];
+    int i = 0;
 
-    name = strtok(line, SEPARATOR);
-    surname = strtok(NULL, SEPARATOR);
-    email = strtok(NULL, SEPARATOR);
-    phone = strtok(NULL, SEPARATOR);
+    char *t = strtok(line, SEPARATOR);
+    while (t != NULL && i < 4) {
+        if (strlen(t) == 0) {
+            fprintf(stderr, "Skipped line with empty field.\n");
+            return NULL;
+        }
+        tokens[i++] = t;
+        t = strtok(NULL, SEPARATOR);
+    }
 
-    if (!name || !surname || !email || !phone) {
+    if (i != 4 || strtok(NULL,SEPARATOR) != NULL) {
         fprintf(stderr, "Skipped incorrectly formed line.\n");
         return NULL;
     }
 
-    new_node = create_node(name, surname, email, phone);
-
-    return new_node;
+    return create_node(tokens[0], tokens[1], tokens[2], tokens[3]);
 }
 
 struct Node *create_node(char *name, char *surname, char *email, char *phone) {
