@@ -187,7 +187,31 @@ struct Node *find_by_pos(struct Node **list, int pos) {
     }
 
     return NULL;
+}
 
+struct Node *partial_find_by_field(struct Node *list, const char *q) {
+    struct Node *m = NULL;
+    struct Node *tail = NULL;
+
+    while (list != NULL) {
+        if ((list->name    && strstr(list->name, q)) ||
+        (list->surname && strstr(list->surname, q)) ||
+        (list->email   && strstr(list->email, q)) ||
+        (list->phone   && strstr(list->phone, q))) {
+            struct Node *c = create_node(list->name, list->surname, list->email, list->phone);
+
+            if (c) {
+                if (m == NULL) {
+                    m = tail = c;
+                } else {
+                    tail->next = c;
+                    tail = c;
+                }
+            }
+        }
+        list = list->next;
+    }
+    return m;
 }
 
 void print_single_node (struct Node *node) {
@@ -201,6 +225,7 @@ void print_single_node (struct Node *node) {
 
 void print_list(struct Node *list) {
     struct Node *head = list;
+
     int i = 1;
     while (head != NULL) {
         printf("%d.\t %s\t | %s\t | %s\t | %s \n", i, head->name, head->surname, head->email, head->phone);

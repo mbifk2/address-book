@@ -17,5 +17,6 @@ void wipe_list(struct Node **list);
 void insert_at_pos(struct Node **list, struct Node *node, int pos);
 void delete_at_pos(struct Node **list, int pos);
 struct Node *find_by_pos(struct Node **list, int pos);
+struct Node *partial_find_by_field(struct Node *list, const char *q);
 void print_single_node(struct Node *node);
 void print_list(struct Node *list);

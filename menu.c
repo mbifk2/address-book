@@ -61,13 +61,13 @@ void menu(struct Node **list)
     char *email;
     char *phone;
 
+    char *q;
+    struct Node *m;
+
     load_data(list);
-    if (*list != NULL)
-    {
+    if (*list != NULL) {
         printf("List loaded\n");
-    }
-    else
-    {
+    } else {
         printf("Starting empty\n");
     }
     while (1)
@@ -200,7 +200,20 @@ void menu(struct Node **list)
             {
                 printf("---------------------------------------\n");
                 printf("Find address by field\n");
-                printf("Enter field\n");
+                q = r_line("Enter name, surname, email or phone number: ");
+                m = partial_find_by_field(*list, q);
+                //cls();
+                if (m != NULL) {
+                    printf("Found matches:\n");
+                    print_list(m);
+                    cls();
+                } else {
+                    printf("No matches found.\n");
+                    cls();
+                }
+                wipe_list(&m);
+                free(q);
+
             }
         }
         else if (choice == 5)
