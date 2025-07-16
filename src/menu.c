@@ -121,11 +121,13 @@ void menu(struct Node **list)
             name =  r_line("Enter name: ");
             surname = r_line("Enter surname: ");
             email = r_line("Enter email: ");
-            phone = r_line("Enter phone number: ");                
+            phone = r_line("Enter phone number: ");   
+            
+            struct Record *r = create_record(name, surname, email, phone);
 
             if (name && surname && email && phone)
             {
-                struct Node *new_rec = create_node(name, surname, email, phone);
+                struct Node *new_rec = create_node(r);
 
                 printf("---------------------------------------\n");
                 printf("Select where to insert the new address:\n");
@@ -147,7 +149,7 @@ void menu(struct Node **list)
                     printf("---------------------------------------\n");
                     printf("Insert an address by position\n");
                     pos = pr_int("Enter position: ", 1, __INT32_MAX__);
-                    if (insert_at_pos(list, new_rec, pos) == 0) printf("Added address with name %s at position %d.\n", name, pos);
+                    if (insert_at_pos(list, new_rec, pos, free_data) == 0) printf("Added address with name %s at position %d.\n", name, pos);
 
                     else fprintf(stderr, "Provided position is out of bounds.\n");
                     cont_cls();
@@ -157,7 +159,7 @@ void menu(struct Node **list)
                     free(surname);
                     free(email);
                     free(phone);
-                    free_node(new_rec);              
+                    free_data(new_rec);  
                     continue;
                 }
             }
@@ -182,7 +184,7 @@ void menu(struct Node **list)
                 printf("---------------------------------------\n");
                 printf("Delete an address by position\n");
                 pos = pr_int("Enter position: ", 1, __INT32_MAX__);
-                int s = delete_at_pos(list, pos);
+                int s = delete_at_pos(list, pos, free_data);
                 if (s == 0) printf("Deleted address at position %d.\n", pos);
                 else if (s == 1) printf("List is empty.\n");
                 else if (s == 2) fprintf(stderr, "Provided position is out of bounds.\n");
@@ -196,7 +198,7 @@ void menu(struct Node **list)
                 printf("1 - Yes\n2 - No\n");
                 del = pr_int("Enter your choice: ", 1, 2);
                 if (del == 1) {
-                    if (wipe_list(list) == 0) printf("List wiped.\n");
+                    if (wipe_list(list, free_data) == 0) printf("List wiped.\n");
                     else printf("List is already empty.\n");
                 }
 
@@ -251,7 +253,7 @@ void menu(struct Node **list)
                     printf("No matches found.\n");
                     cont_cls();
                 }
-                wipe_list(&m);
+                wipe_list(&m, free_data);
                 free(q);
 
             }
@@ -279,7 +281,7 @@ void menu(struct Node **list)
                     printf("No matches found.\n");
                     cont_cls();
                 }
-                wipe_list(&m);
+                wipe_list(&m, free_data);
                 free(q);
             }
             else if (ch == 4) {
@@ -289,7 +291,8 @@ void menu(struct Node **list)
         else if (choice == 5)
         {
             printf("Clearing list...\n");
-            wipe_list(list);
+            wipe_list(list, free_data);
+            printf("Done.\n");
             exit(0);
         }
     }

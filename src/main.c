@@ -8,18 +8,19 @@
 #include <unistd.h>
 #include "list.h"
 #include "menu.h"
+#include "io.h"
 
 struct Node *list;
 
 void sigint(int sig) {
     write(0, "\nSIGINT received. Freeing memory...\n", 33);
-    wipe_list(&list);
+    wipe_list(&list, free_data);
     exit(130);
 }
 
 void sigquit(int sig) {
     write(0, "\nSIGQUIT received. Cleaning up...\n", 35);
-    wipe_list(&list);
+    wipe_list(&list, free_data);
     exit(131);
 }
 

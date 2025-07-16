@@ -2,21 +2,19 @@
  * This is the header file for the implementation of a singly-linked list.
 */
 
+#ifndef LIST_H
+#define LIST_H
+
 struct Node {
-    char *name;
-    char *surname;
-    char *email;
-    char *phone;
+    void *data;
     struct Node *next;
 };
 
-void free_node(struct Node *node);
-struct Node *create_record(char *line);
-struct Node *create_node(char *name, char *surname, char *email, char *phone);
+struct Node *create_node(void *data);
 int add_last(struct Node **list, struct Node *node);
-int wipe_list(struct Node **list);
-int insert_at_pos(struct Node **list, struct Node *node, int pos);
-int delete_at_pos(struct Node **list, int pos);
+int wipe_list(struct Node **list, void (*free_func)(void *));
+int insert_at_pos(struct Node **list, struct Node *node, int pos, void (*free_func)(void *));
+int delete_at_pos(struct Node **list, int pos, void (*free_func)(void *));
 struct Node *find_by_pos(struct Node **list, int pos);
-struct Node *partial_find_by_field(struct Node *list, const char *q);
-struct Node *find_by_spec(struct Node *list, const char *q, int f_id);
+
+#endif

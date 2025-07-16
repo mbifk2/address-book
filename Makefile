@@ -1,22 +1,9 @@
-CC := gcc
-CFLAGS := -Wall -Werror -g
-
-DIR := ${CURDIR}
-
-SRCS := $(shell find $(DIR) -name '*.c')
-OBJS := $(SRCS:.c=.o)
-
-TARGET := addrbook
-
-all: $(TARGET)
-
-$(TARGET): $(OBJS)
-	$(CC) $^ -o $@
-
-%.o: %.c
-	$(CC) $(CFLAGS) -c $< -o $@
+all:
+	$(MAKE) -C lib
+	$(MAKE) -C src
 
 clean:
-	$(RM) $(OBJS) $(TARGET)
+	$(MAKE) -C lib clean
+	$(MAKE) -C src clean
 
 .PHONY: all clean

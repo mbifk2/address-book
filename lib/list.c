@@ -7,69 +7,23 @@
 #include <stdlib.h>
 #include <string.h>
 #include "list.h"
-#define SEPARATOR ","
 
-void free_node(struct Node *node) {
-    free(node->name);
-    free(node->surname);
-    free(node->email);
-    free(node->phone);
-    free(node);
-}
+struct Node *create_node(void *data) {
+    struct Node *node = (struct Node *)malloc(sizeof(struct Node));
+    if (!node) return NULL;
 
-struct Node *create_record(char *line) {
-    char *tokens[4];
-    int i = 0;
-
-    char *t = strtok(line, SEPARATOR);
-    while (t != NULL && i < 4) {
-        if (strlen(t) == 0) {
-            fprintf(stderr, "Skipped line with empty field.\n");
-            return NULL;
-        }
-        tokens[i++] = t;
-        t = strtok(NULL, SEPARATOR);
-    }
-
-    if (i != 4 || strtok(NULL,SEPARATOR) != NULL) {
-        fprintf(stderr, "Skipped incorrectly formed line.\n");
-        return NULL;
-    }
-
-    return create_node(tokens[0], tokens[1], tokens[2], tokens[3]);
-}
-
-struct Node *create_node(char *name, char *surname, char *email, char *phone) {
-    struct Node *new_node = NULL;
-    new_node = (struct Node *)malloc(sizeof(struct Node));
-    
-    if (new_node == NULL) {
-        return NULL;        
-    }
-
-    new_node->name = strdup(name);
-    new_node->surname = strdup(surname);
-    new_node->email = strdup(email);
-    new_node->phone = strdup(phone);
-
-    if (!new_node->name || !new_node->surname || !new_node->email || !new_node->phone) {
-        free_node(new_node);
-        return NULL;
-    }
-
-    new_node->next = NULL;
-    return new_node;
+    node->data = data;
+    node->next = NULL;
+    return node;
 }
 
 int add_last(struct Node **list, struct Node *node) {
     if (node == NULL)
-        //fprintf(stderr, "Cannot insert an empty entry.\n");
         return 1;
 
     struct Node *head = *list;
     if (head == NULL) {
         *list = node;
-        //printf("New node with name %s inserted as first entry of list.\n", node->name);
         return 0;
     } else {
         struct Node *tail = head;
@@ -82,7 +36,7 @@ int add_last(struct Node **list, struct Node *node) {
     }
 }
 
-int wipe_list(struct Node **list) {
+int wipe_list(struct Node **list, void (*free_func)(void *)) {
     struct Node *head = *list;
     if (head == NULL) {
         return 1;
@@ -91,16 +45,16 @@ int wipe_list(struct Node **list) {
     struct Node *next;
     while (head != NULL) {
         next = head->next;
-        free_node(head);
         head = next;
+        if (free_func) free_func(next);
     }
     *list = NULL;
     return 0;
 }
 
-int insert_at_pos(struct Node **list, struct Node *node, int pos) {
+int insert_at_pos(struct Node **list, struct Node *node, int pos, void (*free_func)(void *)) {
     if (pos < 1) {
-        free_node(node);
+        if (free_func) free_func(node);
         return 2; //invalid position
     }
 
@@ -116,7 +70,7 @@ int insert_at_pos(struct Node **list, struct Node *node, int pos) {
     }
 
     if (curr == NULL) {
-        free_node(node);
+        if (free_func) free_func(node);
         return 2; 
     }
 
@@ -126,7 +80,7 @@ int insert_at_pos(struct Node **list, struct Node *node, int pos) {
     return 0;
 }
 
-int delete_at_pos(struct Node **list, int pos) {
+int delete_at_pos(struct Node **list, int pos, void (*free_func)(void *)) {
     struct Node *head = *list;
     if (head == NULL) {
         return 1;
@@ -136,7 +90,7 @@ int delete_at_pos(struct Node **list, int pos) {
 
     if (pos == 1) {
         *list = head->next;
-        free_node(head);
+        if (free_func) free_func(head);
         return 0;
     }
 
@@ -151,7 +105,7 @@ int delete_at_pos(struct Node **list, int pos) {
     }
 
     prev->next = temp->next;
-    free_node(temp);
+    if (free_func) free_func(temp);
 
     return 0;
 }
@@ -174,59 +128,59 @@ struct Node *find_by_pos(struct Node **list, int pos) {
     return NULL;
 }
 
-struct Node *partial_find_by_field(struct Node *list, const char *q) {
-    struct Node *m = NULL;
-    struct Node *tail = NULL;
+// struct Node *partial_find_by_field(struct Node *list, const char *q) {
+//     struct Node *m = NULL;
+//     struct Node *tail = NULL;
 
-    while (list != NULL) {
-        if ((list->name    && strstr(list->name, q)) ||
-        (list->surname && strstr(list->surname, q)) ||
-        (list->email   && strstr(list->email, q)) ||
-        (list->phone   && strstr(list->phone, q))) {
-            struct Node *c = create_node(list->name, list->surname, list->email, list->phone);
+//     while (list != NULL) {
+//         if ((list->name    && strstr(list->name, q)) ||
+//         (list->surname && strstr(list->surname, q)) ||
+//         (list->email   && strstr(list->email, q)) ||
+//         (list->phone   && strstr(list->phone, q))) {
+//             struct Node *c = create_node(list->name, list->surname, list->email, list->phone);
 
-            if (c) {
-                if (m == NULL) {
-                    m = tail = c;
-                } else {
-                    tail->next = c;
-                    tail = c;
-                }
-            }
-        }
-        list = list->next;
-    }
-    return m;
-}
+//             if (c) {
+//                 if (m == NULL) {
+//                     m = tail = c;
+//                 } else {
+//                     tail->next = c;
+//                     tail = c;
+//                 }
+//             }
+//         }
+//         list = list->next;
+//     }
+//     return m;
+// }
 
-struct Node *find_by_spec(struct Node *list, const char *q, int f_id) {
-    struct Node *m = NULL;
-    struct Node *tail = NULL;
+// struct Node *find_by_spec(struct Node *list, const char *q, int f_id) {
+//     struct Node *m = NULL;
+//     struct Node *tail = NULL;
 
-    while (list != NULL) {
-        char *f = NULL;
+//     while (list != NULL) {
+//         char *f = NULL;
 
-        switch (f_id) {
-            case 1: f = list->name; break;
-            case 2: f = list->surname; break;
-            case 3: f = list->email; break;
-            case 4: f = list->phone; break;
-            default: return NULL;
-        }
+//         switch (f_id) {
+//             case 1: f = list->name; break;
+//             case 2: f = list->surname; break;
+//             case 3: f = list->email; break;
+//             case 4: f = list->phone; break;
+//             default: return NULL;
+//         }
 
-        if (f && strstr(f, q)) {
-            struct Node *c = create_node(list->name, list->surname, list->email, list->phone);
+//         if (f && strstr(f, q)) {
+//             struct Node *c = create_node(list->name, list->surname, list->email, list->phone);
 
-            if (c) {
-                if (m == NULL) {
-                    m = tail = c;
-                } else {
-                    tail->next = c;
-                    tail = c;
-                }
-            }
-        }
-        list = list->next;
-    }
-    return m;
-}
+//             if (c) {
+//                 if (m == NULL) {
+//                     m = tail = c;
+//                 } else {
+//                     tail->next = c;
+//                     tail = c;
+//                 }
+//             }
+//         }
+//         list = list->next;
+//     }
+//     return m;
+// }
