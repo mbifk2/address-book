@@ -1,5 +1,5 @@
 CFLAGS = -Wall -Werror -g -I../lib
-LDFLAGS = -L../lib -llist -Wl,-rpath=../lib
+LDFLAGS = -L../lib -llist -Wl,-rpath,'$$ORIGIN/../lib'
 TARGET = main
 
 SRCS = main.c io.c menu.c
