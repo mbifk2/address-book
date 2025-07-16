@@ -14,3 +14,5 @@ $(TARGET): $(OBJS)
 
 clean:
 	rm -f *.o *.so
+
+.PHONY: all clean
