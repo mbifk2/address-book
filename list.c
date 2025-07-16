@@ -61,15 +61,16 @@ struct Node *create_node(char *name, char *surname, char *email, char *phone) {
     return new_node;
 }
 
-void add_last(struct Node **list, struct Node *node) {
+int add_last(struct Node **list, struct Node *node) {
     if (node == NULL)
-        fprintf(stderr, "Cannot insert an empty entry.\n");
+        //fprintf(stderr, "Cannot insert an empty entry.\n");
+        return 1;
 
     struct Node *head = *list;
     if (head == NULL) {
         *list = node;
-        printf("New node with name %s inserted as first entry of list.\n", node->name);
-        return;
+        //printf("New node with name %s inserted as first entry of list.\n", node->name);
+        return 0;
     } else {
         struct Node *tail = head;
         while (tail->next != NULL) {
@@ -77,15 +78,14 @@ void add_last(struct Node **list, struct Node *node) {
         }
         tail->next = node;
 
-        printf("New node with name %s added to end of list.\n", node->name);
+        return 0;
     }
 }
 
-void wipe_list(struct Node **list) {
+int wipe_list(struct Node **list) {
     struct Node *head = *list;
     if (head == NULL) {
-        printf("List is empty.\n");
-        return;
+        return 1;
     }
 
     struct Node *next;
@@ -95,21 +95,19 @@ void wipe_list(struct Node **list) {
         head = next;
     }
     *list = NULL;
-    printf("List wiped.\n");
+    return 0;
 }
 
-void insert_at_pos(struct Node **list, struct Node *node, int pos) {
+int insert_at_pos(struct Node **list, struct Node *node, int pos) {
     if (pos < 1) {
-        fprintf(stderr, "Invalid position provided.\n");
         free_node(node);
-        return;
+        return 2; //invalid position
     }
 
     if (pos == 1) {
         node->next = *list;
         *list = node;
-        printf("Entry with name %s inserted as top member of list.\n",node->name);
-        return;
+        return 0;
     }
 
     struct Node *curr = *list;
@@ -118,23 +116,20 @@ void insert_at_pos(struct Node **list, struct Node *node, int pos) {
     }
 
     if (curr == NULL) {
-        fprintf(stderr, "Position is out of bounds.\n");
         free_node(node);
-        return;
+        return 2; 
     }
 
     node->next = curr->next;
     curr->next = node;
 
-    printf("Entry with name %s inserted at position %d.\n",node->name, pos);
-    return;
+    return 0;
 }
 
-void delete_at_pos(struct Node **list, int pos) {
+int delete_at_pos(struct Node **list, int pos) {
     struct Node *head = *list;
     if (head == NULL) {
-        printf("List is empty\n");
-        return;
+        return 1;
     }
 
     struct Node *temp = head;
@@ -142,8 +137,7 @@ void delete_at_pos(struct Node **list, int pos) {
     if (pos == 1) {
         *list = head->next;
         free_node(head);
-        printf("Top entry deleted.\n");
-        return;
+        return 0;
     }
 
     struct Node *prev = NULL;
@@ -153,19 +147,17 @@ void delete_at_pos(struct Node **list, int pos) {
     }
 
     if (temp == NULL) {
-        fprintf(stderr,"Selected position is out of bounds.\n");
-        return;
+        return 2;
     }
 
     prev->next = temp->next;
     free_node(temp);
 
-    printf("Entry deleted at position %d\n", pos);
+    return 0;
 }
 
 struct Node *find_by_pos(struct Node **list, int pos) {
     if (*list == NULL) {
-        printf("List is empty.\n");
         return NULL;
     }
 
@@ -237,42 +229,4 @@ struct Node *find_by_spec(struct Node *list, const char *q, int f_id) {
         list = list->next;
     }
     return m;
-}
-
-void print_single_node (struct Node *node) {
-    if (node == NULL) {
-        printf("Nothing to print.\n");
-        return;
-    }
-
-    printf("--------------------------------------------------------------------------------\n");
-    printf("| %-20s | %-20s | %-25s | %-15s |\n", "Name", "Surname", "Email", "Phone");
-    printf("--------------------------------------------------------------------------------\n");
-
-    printf("| %-20s | %-20s | %-25s | %-15s |\n", node->name, node->surname, node->email, node->phone);
-    printf("--------------------------------------------------------------------------------\n");
-
-}
-
-void print_list(struct Node *list) {
-    struct Node *head = list;
-
-    if (head == NULL) {
-        printf("Address book is empty.\n");
-        return;
-    }
-
-    printf("--------------------------------------------------------------------------------\n");
-    printf("| %-3s | %-20s | %-20s | %-25s | %-15s |\n", "#", "Name", "Surname", "Email", "Phone");
-    printf("--------------------------------------------------------------------------------\n");
-
-    int i = 1;
-    while (head != NULL) {
-        printf("| %-3d | %-20s | %-20s | %-25s | %-15s |\n",
-               i, head->name, head->surname, head->email, head->phone);
-        head = head->next;
-        i++;
-    }
-
-    printf("--------------------------------------------------------------------------------\n");
 }

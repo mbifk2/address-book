@@ -137,7 +137,9 @@ void menu(struct Node **list)
 
                 if (ch == 1)
                 {
-                    add_last(list, new_rec);
+                    if (add_last(list, new_rec) == 0) printf("Added.\n"); 
+                    else printf("Failed to add address.\n");
+                    
                     cont_cls();
                 }
                 else if (ch == 2)
@@ -145,7 +147,9 @@ void menu(struct Node **list)
                     printf("---------------------------------------\n");
                     printf("Insert an address by position\n");
                     pos = pr_int("Enter position: ", 1, __INT32_MAX__);
-                    insert_at_pos(list, new_rec, pos);
+                    if (insert_at_pos(list, new_rec, pos) == 0) printf("Added address with name %s at position %d.\n", name, pos);
+
+                    else fprintf(stderr, "Provided position is out of bounds.\n");
                     cont_cls();
                 }
                 else if (ch == 3) {
@@ -178,7 +182,11 @@ void menu(struct Node **list)
                 printf("---------------------------------------\n");
                 printf("Delete an address by position\n");
                 pos = pr_int("Enter position: ", 1, __INT32_MAX__);
-                delete_at_pos(list, pos);
+                int s = delete_at_pos(list, pos);
+                if (s == 0) printf("Deleted address at position %d.\n", pos);
+                else if (s == 1) printf("List is empty.\n");
+                else if (s == 2) fprintf(stderr, "Provided position is out of bounds.\n");
+
                 cont_cls();
             }
             else if (ch == 2)
@@ -188,7 +196,8 @@ void menu(struct Node **list)
                 printf("1 - Yes\n2 - No\n");
                 del = pr_int("Enter your choice: ", 1, 2);
                 if (del == 1) {
-                    wipe_list(list);
+                    if (wipe_list(list) == 0) printf("List wiped.\n");
+                    else printf("List is already empty.\n");
                 }
 
                 cont_cls();

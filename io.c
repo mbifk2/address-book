@@ -43,3 +43,41 @@ void load_data(struct Node **list) {
     fclose(file);
 }
 
+void print_single_node (struct Node *node) {
+    if (node == NULL) {
+        printf("Nothing to print.\n");
+        return;
+    }
+
+    printf("--------------------------------------------------------------------------------\n");
+    printf("| %-20s | %-20s | %-25s | %-15s |\n", "Name", "Surname", "Email", "Phone");
+    printf("--------------------------------------------------------------------------------\n");
+
+    printf("| %-20s | %-20s | %-25s | %-15s |\n", node->name, node->surname, node->email, node->phone);
+    printf("--------------------------------------------------------------------------------\n");
+
+}
+
+void print_list(struct Node *list) {
+    struct Node *head = list;
+
+    if (head == NULL) {
+        printf("Address book is empty.\n");
+        return;
+    }
+
+    printf("--------------------------------------------------------------------------------\n");
+    printf("| %-3s | %-20s | %-20s | %-25s | %-15s |\n", "#", "Name", "Surname", "Email", "Phone");
+    printf("--------------------------------------------------------------------------------\n");
+
+    int i = 1;
+    while (head != NULL) {
+        printf("| %-3d | %-20s | %-20s | %-25s | %-15s |\n",
+               i, head->name, head->surname, head->email, head->phone);
+        head = head->next;
+        i++;
+    }
+
+    printf("--------------------------------------------------------------------------------\n");
+}
+
