@@ -14,7 +14,7 @@
 
 void free_data(void *data) {
     if (!data) return;
-    struct Record *r = (struct Record *)data;
+    struct Record *r = data;
     free(r->name);
     free(r->surname);
     free(r->email);
@@ -105,6 +105,7 @@ void load_data(struct Node **list) {
         }
 
         p = parse_record(line);
+
         if (p != NULL) {
             node = create_node(p);
             add_last(list, node);

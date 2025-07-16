@@ -45,8 +45,9 @@ int wipe_list(struct Node **list, void (*free_func)(void *)) {
     struct Node *next;
     while (head != NULL) {
         next = head->next;
+        if (free_func) free_func(head->data);
+        free(head);
         head = next;
-        if (free_func) free_func(next);
     }
     *list = NULL;
     return 0;
@@ -54,7 +55,8 @@ int wipe_list(struct Node **list, void (*free_func)(void *)) {
 
 int insert_at_pos(struct Node **list, struct Node *node, int pos, void (*free_func)(void *)) {
     if (pos < 1) {
-        if (free_func) free_func(node);
+        if (free_func) free_func(node->data);
+        free(node);
         return 2; //invalid position
     }
 
@@ -70,7 +72,8 @@ int insert_at_pos(struct Node **list, struct Node *node, int pos, void (*free_fu
     }
 
     if (curr == NULL) {
-        if (free_func) free_func(node);
+        if (free_func) free_func(node->data);
+        free(node);
         return 2; 
     }
 
@@ -90,7 +93,8 @@ int delete_at_pos(struct Node **list, int pos, void (*free_func)(void *)) {
 
     if (pos == 1) {
         *list = head->next;
-        if (free_func) free_func(head);
+        if (free_func) free_func(head->data);
+        free(head);
         return 0;
     }
 
@@ -105,7 +109,8 @@ int delete_at_pos(struct Node **list, int pos, void (*free_func)(void *)) {
     }
 
     prev->next = temp->next;
-    if (free_func) free_func(temp);
+    if (free_func) free_func(temp->data);
+    free(temp);
 
     return 0;
 }

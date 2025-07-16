@@ -159,7 +159,8 @@ void menu(struct Node **list)
                     free(surname);
                     free(email);
                     free(phone);
-                    free_data(new_rec);  
+                    free_data(r); 
+                    free(new_rec);
                     continue;
                 }
             }
