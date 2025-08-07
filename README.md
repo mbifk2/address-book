@@ -1,6 +1,6 @@
 # Address book
 ## Description
-This program implements a singly-linked list in the form of an address book application.
+This branch implements a singly-linked list as a *library* to be used in an address book application.
 
 It normally scans for a file named `addresses.csv` in the user's home directory. The file is to be formatted like such for every line:
 `name,surname,email,phone`
